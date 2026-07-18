@@ -14,25 +14,25 @@ import {
 import { avatarImage, coverImage, foodImage } from "./images";
 import { initials } from "./utils";
 
-export const CUISINES: { name: CuisineType; emoji: string; count: number }[] = [
-  { name: "Italian", emoji: "🍝", count: 128 },
-  { name: "French", emoji: "🥐", count: 96 },
-  { name: "Japanese", emoji: "🍣", count: 84 },
-  { name: "Indian", emoji: "🍛", count: 112 },
-  { name: "Mexican", emoji: "🌮", count: 73 },
-  { name: "Thai", emoji: "🍜", count: 58 },
-  { name: "Mediterranean", emoji: "🥙", count: 67 },
-  { name: "American", emoji: "🍔", count: 91 },
-  { name: "Chinese", emoji: "🥢", count: 88 },
-  { name: "Spanish", emoji: "🥘", count: 45 },
+export const CUISINES: { name: CuisineType; count: number }[] = [
+  { name: "Italian", count: 128 },
+  { name: "French", count: 96 },
+  { name: "Japanese", count: 84 },
+  { name: "Indian", count: 112 },
+  { name: "Mexican", count: 73 },
+  { name: "Thai", count: 58 },
+  { name: "Mediterranean", count: 67 },
+  { name: "American", count: 91 },
+  { name: "Chinese", count: 88 },
+  { name: "Spanish", count: 45 },
 ];
 
-export const EVENT_TYPES: { name: EventType; emoji: string; desc: string }[] = [
-  { name: "Birthday Party", emoji: "🎂", desc: "Celebrate with a custom menu" },
-  { name: "Wedding", emoji: "💍", desc: "Elegant multi-course dining" },
-  { name: "Corporate Event", emoji: "💼", desc: "Impress clients & teams" },
-  { name: "Family Gathering", emoji: "👨‍👩‍👧‍👦", desc: "Comfort food for loved ones" },
-  { name: "Private Dinner", emoji: "🍷", desc: "Intimate fine dining at home" },
+export const EVENT_TYPES: { name: EventType; desc: string }[] = [
+  { name: "Birthday Party", desc: "Celebrate with a custom menu" },
+  { name: "Wedding", desc: "Elegant multi-course dining" },
+  { name: "Corporate Event", desc: "Impress clients & teams" },
+  { name: "Family Gathering", desc: "Comfort food for loved ones" },
+  { name: "Private Dinner", desc: "Intimate fine dining at home" },
 ];
 
 const CHEF_SEED = [

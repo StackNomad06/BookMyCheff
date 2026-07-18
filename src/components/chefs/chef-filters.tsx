@@ -37,11 +37,17 @@ export function ChefFilters({
   onChange: (f: Filters) => void;
   onReset: () => void;
 }) {
-  const toggle = (key: "cuisines" | "eventTypes", value: string) => {
-    const set = new Set(filters[key]);
+  const toggleCuisine = (value: string) => {
+    onChange({
+      ...filters,
+      cuisines: filters.cuisines.includes(value) ? [] : [value],
+    });
+  };
+  const toggleEventType = (value: string) => {
+    const set = new Set(filters.eventTypes);
     if (set.has(value)) set.delete(value);
     else set.add(value);
-    onChange({ ...filters, [key]: Array.from(set) });
+    onChange({ ...filters, eventTypes: Array.from(set) });
   };
 
   return (
@@ -80,8 +86,8 @@ export function ChefFilters({
         <div className="space-y-2.5">
           {CUISINES.slice(0, 8).map((c) => (
             <label key={c.name} className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <Checkbox checked={filters.cuisines.includes(c.name)} onCheckedChange={() => toggle("cuisines", c.name)} />
-              <span>{c.emoji} {c.name}</span>
+              <Checkbox checked={filters.cuisines.includes(c.name)} onCheckedChange={() => toggleCuisine(c.name)} />
+              <span>{c.name}</span>
             </label>
           ))}
         </div>
@@ -94,8 +100,8 @@ export function ChefFilters({
         <div className="space-y-2.5">
           {EVENT_TYPES.map((e) => (
             <label key={e.name} className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <Checkbox checked={filters.eventTypes.includes(e.name)} onCheckedChange={() => toggle("eventTypes", e.name)} />
-              <span>{e.emoji} {e.name}</span>
+              <Checkbox checked={filters.eventTypes.includes(e.name)} onCheckedChange={() => toggleEventType(e.name)} />
+              <span>{e.name}</span>
             </label>
           ))}
         </div>
@@ -110,11 +116,10 @@ export function ChefFilters({
             <button
               key={r}
               onClick={() => onChange({ ...filters, minRating: r })}
-              className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm transition-colors ${
-                filters.minRating === r
+              className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm transition-colors ${filters.minRating === r
                   ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]"
                   : "border-[var(--border)]"
-              }`}
+                }`}
             >
               {r === 0 ? "Any" : <>{r}+ <Star className="h-3.5 w-3.5 fill-[var(--accent)] text-[var(--accent)]" /></>}
             </button>
@@ -131,11 +136,10 @@ export function ChefFilters({
             <button
               key={y}
               onClick={() => onChange({ ...filters, minExperience: y })}
-              className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
-                filters.minExperience === y
+              className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${filters.minExperience === y
                   ? "border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-[var(--primary)]"
                   : "border-[var(--border)]"
-              }`}
+                }`}
             >
               {y === 0 ? "Any" : `${y}+ yrs`}
             </button>
