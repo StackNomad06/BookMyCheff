@@ -66,7 +66,7 @@ export function PopularCuisines() {
               onClick={() => router.push(`/chefs?cuisine=${c.name}`)}
               className="flex flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 text-center shadow-premium transition-shadow hover:shadow-premium-lg"
             >
-              <span className="text-4xl">{c.emoji}</span>
+              
               <span className="font-semibold">{c.name}</span>
               <span className="text-xs text-[var(--muted-foreground)]">{c.count} chefs</span>
             </motion.button>

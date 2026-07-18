@@ -141,7 +141,7 @@ export function BookingWizard({ chef }: { chef: Chef }) {
                             : "border-[var(--border)] hover:border-[var(--muted-foreground)]"
                         )}
                       >
-                        <span className="text-3xl">{e.emoji}</span>
+                        
                         <div>
                           <p className="font-semibold">{e.name}</p>
                           <p className="text-xs text-[var(--muted-foreground)]">{e.desc}</p>

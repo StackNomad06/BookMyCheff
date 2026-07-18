@@ -100,7 +100,7 @@ export function Hero() {
               <SelectContent>
                 {CUISINES.map((c) => (
                   <SelectItem key={c.name} value={c.name}>
-                    {c.emoji} {c.name}
+                    {c.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -116,7 +116,7 @@ export function Hero() {
               <SelectContent>
                 {EVENT_TYPES.map((e) => (
                   <SelectItem key={e.name} value={e.name}>
-                    {e.emoji} {e.name}
+                    {e.name}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -50,8 +50,8 @@ function ChefsContent() {
         const hay = `${c.name} ${c.specialization} ${c.location} ${c.cuisines.join(" ")} ${c.eventTypes.join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (filters.cuisines.length && !filters.cuisines.some((cu) => c.cuisines.includes(cu as never))) return false;
-      if (filters.eventTypes.length && !filters.eventTypes.some((e) => c.eventTypes.includes(e as never))) return false;
+      if (filters.cuisines.length && !filters.cuisines.every((cu) => c.cuisines.includes(cu as never))) return false;
+      if (filters.eventTypes.length && !filters.eventTypes.every((e) => c.eventTypes.includes(e as never))) return false;
       if (c.rating < filters.minRating) return false;
       if (c.experienceYears < filters.minExperience) return false;
       if (c.startingPrice < filters.priceRange[0] || c.startingPrice > filters.priceRange[1]) return false;
