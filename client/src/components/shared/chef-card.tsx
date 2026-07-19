@@ -22,17 +22,13 @@ export function ChefCard({ chef, index = 0 }: { chef: Chef; index?: number }) {
       className="group relative flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-premium transition-shadow hover:shadow-premium-lg"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        {chef.coverImage ? (
-          <Image
-            src={chef.coverImage}
-            alt={chef.name}
-            fill
-            sizes="(max-width:768px) 100vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="h-full w-full bg-[var(--secondary)]" />
-        )}
+        <Image
+          src={chef.coverImage || `https://picsum.photos/seed/${chef.id}/800/600.jpg`}
+          alt={chef.name}
+          fill
+          sizes="(max-width:768px) 100vw, 25vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
         <div className="absolute right-3 top-3 flex gap-2">
           <FavoriteButton chefId={chef.id} />
         </div>
@@ -53,17 +49,13 @@ export function ChefCard({ chef, index = 0 }: { chef: Chef; index?: number }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            {chef.avatar ? (
-              <Image
-                src={chef.avatar}
-                alt={chef.name}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover ring-2 ring-[var(--card)]"
-              />
-            ) : (
-              <div className="h-10 w-10 rounded-full bg-[var(--secondary)] ring-2 ring-[var(--card)]" />
-            )}
+            <Image
+              src={chef.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(chef.name)}&size=128&background=random&color=fff&rounded=true`}
+              alt={chef.name}
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-full object-cover ring-2 ring-[var(--card)]"
+            />
             <div>
               <Link href={`/chefs/${chef.id}`} className="font-semibold leading-tight hover:text-[var(--primary)]">
                 {chef.name}

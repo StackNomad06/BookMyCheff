@@ -109,7 +109,7 @@ export default function ReviewsPage() {
               return (
                 <div key={r.id} className="rounded-xl border border-[var(--border)] p-4">
                   <div className="flex items-center gap-3">
-                    {chef && <Image src={chef.avatar} alt={chef.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />}
+                    {chef && <Image src={chef.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(chef.name)}&size=128&background=random&color=fff&rounded=true`} alt={chef.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />}
                     <div className="flex-1">
                       <p className="text-sm font-semibold">{chef?.name ?? "Chef"}</p>
                       <RatingStars value={r.rating} size={13} />

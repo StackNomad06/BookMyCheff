@@ -206,11 +206,13 @@ export function Testimonials() {
                 &ldquo;{t.quote}&rdquo;
               </p>
               <div className="mt-6 flex items-center gap-3">
-                {t.avatar ? (
-                  <Image src={t.avatar} alt={t.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
-                ) : (
-                  <div className="h-10 w-10 rounded-full bg-[var(--secondary)]" />
-                )}
+                <Image
+                  src={t.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}&size=128&background=8B5CF6&color=fff&rounded=true`}
+                  alt={t.name}
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 rounded-full object-cover"
+                />
                 <div>
                   <p className="text-sm font-semibold">{t.name}</p>
                   <p className="text-xs text-[var(--muted-foreground)]">{t.role}</p>

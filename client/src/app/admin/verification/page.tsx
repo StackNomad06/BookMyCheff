@@ -33,7 +33,7 @@ export default function VerificationPage() {
             <Card key={c.id}>
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <Image src={c.avatar} alt={c.name} width={52} height={52} className="h-13 w-13 rounded-xl object-cover" />
+                  <Image src={c.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&size=128&background=random&color=fff&rounded=true`} alt={c.name} width={52} height={52} className="h-13 w-13 rounded-xl object-cover" />
                   <div className="flex-1">
                     <p className="font-semibold">{c.name}</p>
                     <p className="text-sm text-[var(--muted-foreground)]">{c.specialization} · {c.location}</p>

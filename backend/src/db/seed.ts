@@ -32,6 +32,7 @@ async function main() {
     id: uuid(), name: "Admin User", email: "admin@chefconnect.com",
     passwordHash: hash("admin123"), role: "admin", status: "active",
     verified: true, emailVerifiedAt: now, createdAt: now, updatedAt: now,
+    avatar: "https://ui-avatars.com/api/?name=Admin+User&size=256&background=6B7280&color=fff&rounded=true&bold=true",
   });
 
   // Customers
@@ -46,6 +47,7 @@ async function main() {
       role: "customer", status: "active", verified: true, emailVerifiedAt: now,
       location: c.location, bio: "Food enthusiast who loves trying new cuisines.",
       createdAt: now, updatedAt: now,
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&size=256&background=6366F1&color=fff&rounded=true&bold=true`,
     });
   }
 
@@ -61,11 +63,15 @@ async function main() {
     { id: uuid(), name: "Priya Sharma", email: "priya@chefconnect.com", specialization: "Vegan & Plant-Based", location: "Los Angeles, CA", years: 6, price: 60, rating: 4.4, reviews: 41, events: 130, verified: false, featured: false, responseTime: "4h", bio: "Plant-based cuisine that surprises and delights even the most devoted carnivores." },
   ];
 
-  for (const c of chefs) {
+  const chefColors = ["D97706", "7C3AED", "059669", "DC2626", "1D4ED8", "0F766E", "BE123C", "4F46E5"];
+
+  for (let ci = 0; ci < chefs.length; ci++) {
+    const c = chefs[ci]!;
     await db.insert(schema.users).values({
       id: c.id, name: c.name, email: c.email, passwordHash: hash("password123"),
       role: "chef", status: "active", verified: true, emailVerifiedAt: now,
       bio: c.bio, location: c.location, createdAt: now, updatedAt: now,
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&size=256&background=${chefColors[ci]}&color=fff&rounded=true&bold=true`,
     });
     await db.insert(schema.chefs).values({
       id: c.id, specialization: c.specialization, bio: c.bio,
@@ -73,6 +79,7 @@ async function main() {
       startingPrice: c.price, location: c.location, available: true,
       featured: c.featured, verified: c.verified, responseTime: c.responseTime,
       completedEvents: c.events, createdAt: now, updatedAt: now,
+      coverImage: `https://picsum.photos/seed/chefcover${ci}/1200/500.jpg`,
     });
   }
 
@@ -252,11 +259,18 @@ async function main() {
     { name: "Lisa Martinez", role: "Corporate Event Manager", rating: 4, quote: "Maria catered our company gala and exceeded all expectations. The mole was a hit!" },
     { name: "Alex Kim", role: "Food Enthusiast", rating: 5, quote: "Kenji's omakase experience transported us straight to Tokyo. Unforgettable evening." },
   ];
+  const testimonialAvatars = [
+    "https://ui-avatars.com/api/?name=Jennifer+Wallace&size=128&background=8B5CF6&color=fff&rounded=true&bold=true",
+    "https://ui-avatars.com/api/?name=David+Park&size=128&background=10B981&color=fff&rounded=true&bold=true",
+    "https://ui-avatars.com/api/?name=Lisa+Martinez&size=128&background=F59E0B&color=fff&rounded=true&bold=true",
+    "https://ui-avatars.com/api/?name=Alex+Kim&size=128&background=3B82F6&color=fff&rounded=true&bold=true",
+  ];
   for (let i = 0; i < testimonials.length; i++) {
     const t = testimonials[i]!;
     await db.insert(schema.testimonials).values({
       id: uuid(), name: t.name, role: t.role, rating: t.rating, quote: t.quote,
       displayOrder: i, active: true, createdAt: now, updatedAt: now,
+      avatar: testimonialAvatars[i],
     });
   }
 

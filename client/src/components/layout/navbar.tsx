@@ -74,11 +74,13 @@ export function Navbar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] py-1 pl-1 pr-3 transition-colors hover:bg-[var(--secondary)]">
-                  {user.avatar ? (
-                    <Image src={user.avatar} alt={user.name} width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
-                  ) : (
-                    <div className="h-8 w-8 rounded-full bg-[var(--secondary)]" />
-                  )}
+                  <Image
+                    src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&size=64&background=6366F1&color=fff&rounded=true`}
+                    alt={user.name}
+                    width={32}
+                    height={32}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
                   <span className="text-sm font-medium">{user.name.split(" ")[0]}</span>
                 </button>
               </DropdownMenuTrigger>

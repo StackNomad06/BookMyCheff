@@ -11,7 +11,7 @@ const nav: { section?: string; items: NavItem[] }[] = [
     section: "Overview",
     items: [
       { label: "Dashboard", href: "/chef/dashboard", icon: LayoutDashboard },
-      { label: "Bookings", href: "/chef/bookings", icon: CalendarDays, badge: 1 },
+      { label: "Bookings", href: "/chef/bookings", icon: CalendarDays },
       { label: "Availability", href: "/chef/availability", icon: CalendarClock },
       { label: "Earnings", href: "/chef/earnings", icon: DollarSign },
     ],
@@ -20,7 +20,7 @@ const nav: { section?: string; items: NavItem[] }[] = [
     section: "Engagement",
     items: [
       { label: "Reviews", href: "/chef/reviews", icon: Star },
-      { label: "Messages", href: "/chef/chat", icon: MessageSquare, badge: 3 },
+      { label: "Messages", href: "/chef/chat", icon: MessageSquare },
       { label: "Notifications", href: "/chef/notifications", icon: Bell },
     ],
   },

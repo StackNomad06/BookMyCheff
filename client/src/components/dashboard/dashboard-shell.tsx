@@ -135,11 +135,15 @@ export function DashboardShell({
               <Bell className="h-5 w-5" />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--error)]" />
             </Link>
-            {user && (user.avatar ? (
-              <Image src={user.avatar} alt={user.name} width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
-            ) : (
-              <div className="h-9 w-9 rounded-full bg-[var(--secondary)] ring-2 ring-[var(--card)]" />
-            ))}
+            {user && (
+              <Image
+                src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&size=128&background=6366F1&color=fff&rounded=true`}
+                alt={user.name}
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-full object-cover ring-2 ring-[var(--card)]"
+              />
+            )}
           </div>
         </header>
 

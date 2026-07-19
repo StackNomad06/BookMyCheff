@@ -45,11 +45,13 @@ export default function ProfilePage() {
       <Card>
         <CardContent className="flex flex-col items-center gap-4 p-6 sm:flex-row">
           <div className="relative">
-            {user.avatar ? (
-              <Image src={user.avatar} alt={user.name} width={88} height={88} className="h-22 w-22 rounded-2xl object-cover" />
-            ) : (
-              <div className="h-22 w-22 rounded-2xl bg-[var(--secondary)]" />
-            )}
+            <Image
+              src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&size=256&background=6366F1&color=fff&rounded=true`}
+              alt={user.name}
+              width={88}
+              height={88}
+              className="h-22 w-22 rounded-2xl object-cover"
+            />
             <button className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shadow-premium">
               <Camera className="h-4 w-4" />
             </button>

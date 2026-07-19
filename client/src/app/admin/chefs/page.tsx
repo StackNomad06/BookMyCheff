@@ -46,7 +46,7 @@ export default function AdminChefsPage() {
                   <tr key={c.id} className="hover:bg-[var(--secondary)]">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <Image src={c.avatar} alt={c.name} width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
+                        <Image src={c.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&size=128&background=random&color=fff&rounded=true`} alt={c.name} width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
                         <div>
                           <p className="font-medium">{c.name}</p>
                           <p className="text-xs text-[var(--muted-foreground)]">{c.specialization}</p>

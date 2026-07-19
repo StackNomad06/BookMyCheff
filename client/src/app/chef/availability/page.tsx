@@ -15,9 +15,9 @@ export default function AvailabilityPage() {
   const now = new Date();
   const [month, setMonth] = React.useState(now.getMonth());
   const [year, setYear] = React.useState(now.getFullYear());
-  const [blocked, setBlocked] = React.useState<number[]>([5, 12, 18]);
+  const [blocked, setBlocked] = React.useState<number[]>([]);
   const [vacation, setVacation] = React.useState(false);
-  const [activeSlots, setActiveSlots] = React.useState<string[]>(["5:00 PM", "6:30 PM", "7:00 PM"]);
+  const [activeSlots, setActiveSlots] = React.useState<string[]>([]);
 
   const first = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();

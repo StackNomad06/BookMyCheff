@@ -43,20 +43,23 @@ export default function ChefProfilePage() {
       <Card>
         <CardContent className="p-0">
           <div className="relative h-40 w-full overflow-hidden rounded-t-xl">
-            {chef.coverImage ? (
-              <Image src={chef.coverImage} alt="cover" fill className="object-cover" />
-            ) : (
-              <div className="h-full w-full bg-[var(--secondary)]" />
-            )}
+            <Image
+              src={chef.coverImage || `https://picsum.photos/seed/${chef.id}/1200/500.jpg`}
+              alt="cover"
+              fill
+              className="object-cover"
+            />
             <Button size="sm" variant="outline" className="absolute right-4 top-4 bg-white/90 text-black hover:bg-white"><Camera className="h-4 w-4" /> Change cover</Button>
           </div>
           <div className="flex flex-col items-center gap-4 p-6 sm:flex-row">
             <div className="relative -mt-16">
-              {chef.avatar ? (
-                <Image src={chef.avatar} alt={chef.name} width={96} height={96} className="h-24 w-24 rounded-2xl border-4 border-[var(--card)] object-cover" />
-              ) : (
-                <div className="h-24 w-24 rounded-2xl border-4 border-[var(--card)] bg-[var(--secondary)]" />
-              )}
+              <Image
+                src={chef.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(chef.name)}&size=256&background=random&color=fff&rounded=true`}
+                alt={chef.name}
+                width={96}
+                height={96}
+                className="h-24 w-24 rounded-2xl border-4 border-[var(--card)] object-cover"
+              />
               <button className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"><Camera className="h-4 w-4" /></button>
             </div>
             <div>
@@ -101,7 +104,7 @@ export default function ChefProfilePage() {
             <CardHeader><CardTitle>Cuisines</CardTitle></CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {chef.cuisines.map((c: string) => <Badge key={c}>{c}</Badge>)}
+                {(chef.cuisines ?? []).map((c: string) => <Badge key={c}>{c}</Badge>)}
                 <Button variant="outline" size="sm"><Plus className="h-4 w-4" /> Add cuisine</Button>
               </div>
             </CardContent>

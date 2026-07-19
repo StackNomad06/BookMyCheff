@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { DollarSign, Wallet, TrendingUp, Download, ArrowUpRight } from "lucide-react";
+import { DollarSign, Wallet, TrendingUp, Download } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { RevenueChart } from "@/components/dashboard/charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { REVENUE_DATA } from "@/lib/analytics-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { api } from "@/lib/api";
 
@@ -18,9 +17,9 @@ export default function EarningsPage() {
     api.get("/bookings/payments").then(({ data }) => setPayments(data.data ?? data)).catch(() => {});
   }, []);
 
-  const total = REVENUE_DATA.reduce((a, r) => a + r.revenue, 0);
-  const available = payments.filter((p: any) => p.status === "paid").reduce((a: number, p: any) => a + p.amount, 0) || 4820;
-  const pending = 1750;
+  const total = payments.reduce((a: number, p: any) => a + p.amount, 0);
+  const available = payments.filter((p: any) => p.status === "paid").reduce((a: number, p: any) => a + p.amount, 0);
+  const pendingTotal = payments.filter((p: any) => p.status === "pending").reduce((a: number, p: any) => a + p.amount, 0);
 
   return (
     <div className="space-y-6">
@@ -29,19 +28,18 @@ export default function EarningsPage() {
           <h2 className="text-2xl font-bold">Earnings</h2>
           <p className="text-[var(--muted-foreground)]">Track revenue, withdrawals, and payment records.</p>
         </div>
-        <Button><Wallet className="h-4 w-4" /> Withdraw {formatCurrency(available)}</Button>
+        <Button disabled={available <= 0}><Wallet className="h-4 w-4" /> Withdraw {formatCurrency(available)}</Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={DollarSign} label="Total earnings" value={formatCurrency(total)} accent="success" trend={{ value: "24%", up: true }} index={0} />
+        <StatCard icon={DollarSign} label="Total earnings" value={formatCurrency(total)} accent="success" index={0} />
         <StatCard icon={Wallet} label="Available balance" value={formatCurrency(available)} index={1} />
-        <StatCard icon={TrendingUp} label="Pending payout" value={formatCurrency(pending)} accent="accent" index={2} />
-        <StatCard icon={ArrowUpRight} label="This month" value={formatCurrency(REVENUE_DATA[6].revenue)} accent="primary" trend={{ value: "10%", up: true }} index={3} />
+        <StatCard icon={TrendingUp} label="Pending payout" value={formatCurrency(pendingTotal)} accent="accent" index={2} />
       </div>
 
       <Card>
         <CardHeader><CardTitle>Revenue analytics</CardTitle></CardHeader>
-        <CardContent><RevenueChart data={REVENUE_DATA} /></CardContent>
+        <CardContent><RevenueChart data={[]} /></CardContent>
       </Card>
 
       <Card>
@@ -62,6 +60,9 @@ export default function EarningsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
+                {payments.length === 0 && (
+                  <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-[var(--muted-foreground)]">No payment records yet.</td></tr>
+                )}
                 {payments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-[var(--secondary)]">
                     <td className="px-6 py-4 font-medium">{p.description}</td>

@@ -37,27 +37,25 @@ export function ChefDetail({ chef }: { chef: Chef }) {
     <div>
       {/* Hero */}
       <div className="relative h-64 w-full overflow-hidden sm:h-80">
-        {chef.coverImage ? (
-          <Image src={chef.coverImage} alt={chef.name} fill className="object-cover" priority />
-        ) : (
-          <div className="h-full w-full bg-[var(--secondary)]" />
-        )}
+        <Image
+          src={chef.coverImage || `https://picsum.photos/seed/${chef.id}/1200/500.jpg`}
+          alt={chef.name}
+          fill
+          className="object-cover"
+          priority
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative -mt-20 flex flex-col gap-4 sm:-mt-24 sm:flex-row sm:items-end">
-          {chef.avatar ? (
-            <Image
-              src={chef.avatar}
-              alt={chef.name}
-              width={140}
-              height={140}
-              className="h-32 w-32 rounded-2xl border-4 border-[var(--background)] object-cover shadow-premium-lg sm:h-36 sm:w-36"
-            />
-          ) : (
-            <div className="h-32 w-32 rounded-2xl border-4 border-[var(--background)] bg-[var(--secondary)] shadow-premium-lg sm:h-36 sm:w-36" />
-          )}
+          <Image
+            src={chef.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(chef.name)}&size=256&background=random&color=fff&rounded=true`}
+            alt={chef.name}
+            width={140}
+            height={140}
+            className="h-32 w-32 rounded-2xl border-4 border-[var(--background)] object-cover shadow-premium-lg sm:h-36 sm:w-36"
+          />
           <div className="flex flex-1 flex-col gap-4 pb-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -210,7 +208,7 @@ export function ChefDetail({ chef }: { chef: Chef }) {
                     <Card key={r.id}>
                       <CardContent className="p-5">
                         <div className="flex items-start gap-3">
-                          <Image src={r.avatar} alt={r.author} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                          <Image src={r.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.author)}&size=128&background=random&color=fff&rounded=true`} alt={r.author} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <p className="text-sm font-semibold">{r.author}</p>

@@ -317,11 +317,13 @@ export function BookingWizard({ chef }: { chef: Chef }) {
           <Card className="sticky top-20">
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                {chef.avatar ? (
-                  <Image src={chef.avatar} alt={chef.name} width={48} height={48} className="h-12 w-12 rounded-xl object-cover" />
-                ) : (
-                  <div className="h-12 w-12 rounded-xl bg-[var(--secondary)]" />
-                )}
+                <Image
+                  src={chef.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(chef.name)}&size=128&background=random&color=fff&rounded=true`}
+                  alt={chef.name}
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 rounded-xl object-cover"
+                />
                 <div>
                   <p className="font-semibold">{chef.name}</p>
                   <p className="text-xs text-[var(--muted-foreground)]">{chef.specialization}</p>

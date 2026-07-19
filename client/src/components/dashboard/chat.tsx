@@ -62,7 +62,7 @@ export function ChatInterface({ currentUserId = "user-1" }: { currentUserId?: st
               )}
             >
               <div className="relative">
-                <Image src={c.avatar} alt={c.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+                <Image src={c.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&size=128&background=random&color=fff&rounded=true`} alt={c.name} width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
                 {c.online && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[var(--card)] bg-[var(--success)]" />}
               </div>
               <div className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export function ChatInterface({ currentUserId = "user-1" }: { currentUserId?: st
         <div className="flex items-center gap-3 border-b border-[var(--border)] p-4">
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(false)}><ArrowLeft className="h-5 w-5" /></Button>
           <div className="relative">
-            <Image src={active.avatar} alt={active.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+            <Image src={active.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(active.name)}&size=128&background=random&color=fff&rounded=true`} alt={active.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
             {active.online && <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--card)] bg-[var(--success)]" />}
           </div>
           <div className="flex-1">

@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
                   <tr key={u.id} className="hover:bg-[var(--secondary)]">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <Image src={u.avatar} alt={u.name} width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
+                        <Image src={u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&size=128&background=random&color=fff&rounded=true`} alt={u.name} width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
                         <div>
                           <p className="font-medium">{u.name}</p>
                           <p className="text-xs text-[var(--muted-foreground)]">{u.email}</p>

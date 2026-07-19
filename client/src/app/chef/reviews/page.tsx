@@ -56,7 +56,7 @@ export default function ChefReviewsPage() {
           <Card key={r.id}>
             <CardContent className="p-5">
               <div className="flex items-start gap-3">
-                <Image src={r.avatar} alt={r.author} width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+                <Image src={r.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.author)}&size=128&background=random&color=fff&rounded=true`} alt={r.author} width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <p className="font-semibold">{r.author}</p>
