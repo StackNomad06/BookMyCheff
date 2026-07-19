@@ -8,17 +8,22 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { BOOKINGS, CHEF_BOOKINGS } from "@/lib/mock-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { BookingStatus } from "@/types";
+import { BookingStatus, Booking } from "@/types";
+import { getBookings } from "@/services/bookings.service";
 
-const ALL = [...BOOKINGS, ...CHEF_BOOKINGS];
 const variant: Record<BookingStatus, "success" | "warning" | "secondary" | "error"> = {
   confirmed: "success", completed: "secondary", pending: "warning", cancelled: "error", rejected: "error",
 };
 
 export default function AdminBookingsPage() {
+  const [ALL, setALL] = React.useState<Booking[]>([]);
   const [filter, setFilter] = React.useState<string>("all");
+
+  React.useEffect(() => {
+    getBookings().then((res) => setALL(res.data)).catch(() => {});
+  }, []);
+
   const list = filter === "all" ? ALL : ALL.filter((b) => b.status === filter);
 
   return (

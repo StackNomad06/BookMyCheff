@@ -10,7 +10,6 @@ import {
   MessageSquare, CreditCard, PartyPopper, Minus, Plus, ShieldCheck, Loader2,
 } from "lucide-react";
 import { Chef, EventType } from "@/types";
-import { EVENT_TYPES } from "@/lib/mock-data";
 import { useBookingStore } from "@/store/booking-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +17,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, formatDate, cn, sleep } from "@/lib/utils";
+import { formatCurrency, formatDate, cn } from "@/lib/utils";
+import { getEventTypes } from "@/services/chefs.service";
+import { createBooking } from "@/services/bookings.service";
 
 const STEPS = ["Event", "Date & Time", "Guests", "Address", "Details", "Summary", "Payment"];
 const TIMES = ["11:00 AM", "12:30 PM", "2:00 PM", "5:00 PM", "6:30 PM", "7:00 PM", "8:00 PM"];
@@ -28,9 +29,16 @@ export function BookingWizard({ chef }: { chef: Chef }) {
   const { step, draft, next, prev, update, updateAddress, setStep, reset } = useBookingStore();
   const [confirmed, setConfirmed] = React.useState(false);
   const [processing, setProcessing] = React.useState(false);
+  const [eventTypes, setEventTypes] = React.useState<{ name: string; description: string }[]>([]);
 
   const pkgId = params.get("package") || chef.packages[0].id;
   const pkg = chef.packages.find((p) => p.id === pkgId) ?? chef.packages[0];
+
+  React.useEffect(() => {
+    getEventTypes()
+      .then((res) => setEventTypes(res.data))
+      .catch(() => {});
+  }, []);
 
   React.useEffect(() => {
     reset();
@@ -55,9 +63,24 @@ export function BookingWizard({ chef }: { chef: Chef }) {
 
   const submit = async () => {
     setProcessing(true);
-    await sleep(1200);
-    setProcessing(false);
-    setConfirmed(true);
+    await new Promise((r) => setTimeout(r, 2000));
+    try {
+      await createBooking({
+        chefId: chef.id,
+        packageId: pkgId,
+        eventType: draft.eventType ?? "",
+        date: draft.date ?? "",
+        time: draft.time ?? "",
+        guests: draft.guests,
+        address: draft.address,
+        specialRequirements: draft.specialRequirements,
+      });
+      setConfirmed(true);
+    } catch {
+      // error handling
+    } finally {
+      setProcessing(false);
+    }
   };
 
   if (confirmed) {
@@ -130,7 +153,7 @@ export function BookingWizard({ chef }: { chef: Chef }) {
               {step === 1 && (
                 <StepShell icon={PartyPopper} title="What's the occasion?" subtitle="Select the type of event you're planning.">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    {EVENT_TYPES.map((e) => (
+                    {(eventTypes.length ? eventTypes : [{ name: "Dinner Party", description: "Intimate dining" }, { name: "Birthday", description: "Celebration" }, { name: "Wedding", description: "Special day" }, { name: "Corporate", description: "Business event" }]).map((e) => (
                       <button
                         key={e.name}
                         onClick={() => update({ eventType: e.name as EventType })}
@@ -144,7 +167,7 @@ export function BookingWizard({ chef }: { chef: Chef }) {
                         
                         <div>
                           <p className="font-semibold">{e.name}</p>
-                          <p className="text-xs text-[var(--muted-foreground)]">{e.desc}</p>
+                          <p className="text-xs text-[var(--muted-foreground)]">{e.description}</p>
                         </div>
                       </button>
                     ))}
@@ -250,28 +273,22 @@ export function BookingWizard({ chef }: { chef: Chef }) {
               )}
 
               {step === 7 && (
-                <StepShell icon={CreditCard} title="Payment" subtitle="Enter your payment details to confirm.">
+                <StepShell icon={CreditCard} title="Mock Payment" subtitle="This is a simulated payment — no real charges will be made.">
                   <div className="space-y-4">
-                    <div className="space-y-1.5">
-                      <Label>Card number</Label>
-                      <Input placeholder="4242 4242 4242 4242" defaultValue="4242 4242 4242 4242" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <Label>Expiry</Label>
-                        <Input placeholder="MM/YY" defaultValue="12/28" />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label>CVC</Label>
-                        <Input placeholder="123" defaultValue="123" />
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="grid h-10 w-14 place-items-center rounded-lg bg-gradient-to-br from-yellow-400 to-yellow-600 text-xs font-bold text-white">
+                          MOCK
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-mono text-sm tracking-widest">•••• •••• •••• 4242</p>
+                          <p className="text-xs text-[var(--muted-foreground)]">12/28 · Alex Johnson</p>
+                        </div>
+                        <ShieldCheck className="h-5 w-5 text-[var(--success)]" />
                       </div>
                     </div>
-                    <div className="space-y-1.5">
-                      <Label>Name on card</Label>
-                      <Input placeholder="Alex Johnson" defaultValue="Alex Johnson" />
-                    </div>
-                    <div className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--success)_10%,transparent)] p-3 text-sm text-[var(--success)]">
-                      <ShieldCheck className="h-4 w-4" /> Your payment is secured with 256-bit encryption.
+                    <div className="flex items-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--muted)_15%,transparent)] p-3 text-sm text-[var(--muted-foreground)]">
+                      <CreditCard className="h-4 w-4 shrink-0" /> No real payment will be processed. This is a demo.
                     </div>
                   </div>
                 </StepShell>
@@ -289,7 +306,7 @@ export function BookingWizard({ chef }: { chef: Chef }) {
               </Button>
             ) : (
               <Button onClick={submit} disabled={processing} className="min-w-40">
-                {processing ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</> : `Pay ${formatCurrency(total)}`}
+                  {processing ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing payment…</> : `Pay ${formatCurrency(total)}`}
               </Button>
             )}
           </div>
@@ -300,7 +317,11 @@ export function BookingWizard({ chef }: { chef: Chef }) {
           <Card className="sticky top-20">
             <CardContent className="p-5">
               <div className="flex items-center gap-3">
-                <Image src={chef.avatar} alt={chef.name} width={48} height={48} className="h-12 w-12 rounded-xl object-cover" />
+                {chef.avatar ? (
+                  <Image src={chef.avatar} alt={chef.name} width={48} height={48} className="h-12 w-12 rounded-xl object-cover" />
+                ) : (
+                  <div className="h-12 w-12 rounded-xl bg-[var(--secondary)]" />
+                )}
                 <div>
                   <p className="font-semibold">{chef.name}</p>
                   <p className="text-xs text-[var(--muted-foreground)]">{chef.specialization}</p>

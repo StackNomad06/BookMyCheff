@@ -9,13 +9,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CHEFS } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/utils";
+import { getProfile } from "@/services/profile.service";
 
 export default function ChefProfilePage() {
-  const chef = CHEFS[0];
-  const [specialties, setSpecialties] = React.useState(chef.specialties);
+  const [chef, setChef] = React.useState<any>(null);
+  const [specialties, setSpecialties] = React.useState<string[]>([]);
   const [newSpec, setNewSpec] = React.useState("");
+
+  React.useEffect(() => {
+    getProfile()
+      .then((res) => {
+        const data = res.data as any;
+        setChef(data);
+        if (data.specialties) setSpecialties(data.specialties);
+      })
+      .catch(() => {});
+  }, []);
+
+  if (!chef) return null;
 
   const addSpec = () => {
     if (newSpec.trim()) { setSpecialties((p) => [...p, newSpec.trim()]); setNewSpec(""); }
@@ -31,12 +43,20 @@ export default function ChefProfilePage() {
       <Card>
         <CardContent className="p-0">
           <div className="relative h-40 w-full overflow-hidden rounded-t-xl">
-            <Image src={chef.coverImage} alt="cover" fill className="object-cover" />
+            {chef.coverImage ? (
+              <Image src={chef.coverImage} alt="cover" fill className="object-cover" />
+            ) : (
+              <div className="h-full w-full bg-[var(--secondary)]" />
+            )}
             <Button size="sm" variant="outline" className="absolute right-4 top-4 bg-white/90 text-black hover:bg-white"><Camera className="h-4 w-4" /> Change cover</Button>
           </div>
           <div className="flex flex-col items-center gap-4 p-6 sm:flex-row">
             <div className="relative -mt-16">
-              <Image src={chef.avatar} alt={chef.name} width={96} height={96} className="h-24 w-24 rounded-2xl border-4 border-[var(--card)] object-cover" />
+              {chef.avatar ? (
+                <Image src={chef.avatar} alt={chef.name} width={96} height={96} className="h-24 w-24 rounded-2xl border-4 border-[var(--card)] object-cover" />
+              ) : (
+                <div className="h-24 w-24 rounded-2xl border-4 border-[var(--card)] bg-[var(--secondary)]" />
+              )}
               <button className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"><Camera className="h-4 w-4" /></button>
             </div>
             <div>
@@ -81,7 +101,7 @@ export default function ChefProfilePage() {
             <CardHeader><CardTitle>Cuisines</CardTitle></CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {chef.cuisines.map((c) => <Badge key={c}>{c}</Badge>)}
+                {chef.cuisines.map((c: string) => <Badge key={c}>{c}</Badge>)}
                 <Button variant="outline" size="sm"><Plus className="h-4 w-4" /> Add cuisine</Button>
               </div>
             </CardContent>
@@ -96,7 +116,7 @@ export default function ChefProfilePage() {
             <Button variant="outline" size="sm"><Upload className="h-4 w-4" /> Upload</Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            {chef.certifications.map((c) => (
+            {(chef.certifications ?? []).map((c: any) => (
               <div key={c.id} className="flex items-center gap-3 rounded-xl border border-[var(--border)] p-3">
                 <Award className="h-5 w-5 text-[var(--accent)]" />
                 <div className="flex-1">
@@ -115,7 +135,7 @@ export default function ChefProfilePage() {
             <Button variant="outline" size="sm"><Plus className="h-4 w-4" /> Add package</Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            {chef.packages.map((p) => (
+            {(chef.packages ?? []).map((p: any) => (
               <div key={p.id} className="flex items-center justify-between rounded-xl border border-[var(--border)] p-3">
                 <div>
                   <p className="text-sm font-semibold">{p.name} {p.popular && <Badge variant="accent" className="ml-1 text-[10px]">Popular</Badge>}</p>

@@ -1,16 +1,34 @@
 "use client";
 
+import * as React from "react";
 import { HeartOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ChefCard } from "@/components/shared/chef-card";
 import { EmptyState } from "@/components/shared/states";
-import { CHEFS } from "@/lib/mock-data";
-import { useFavoritesStore } from "@/store/favorites-store";
+import { getFavorites } from "@/services/favorites.service";
+import { getChefById } from "@/services/chefs.service";
+import type { Chef } from "@/types";
 
 export default function FavoritesPage() {
   const router = useRouter();
-  const { ids } = useFavoritesStore();
-  const saved = CHEFS.filter((c) => ids.includes(c.id));
+  const [saved, setSaved] = React.useState<Chef[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    getFavorites()
+      .then(async (res) => {
+        const chefs = await Promise.allSettled(
+          res.data.map((f) => getChefById(f.chefId))
+        );
+        setSaved(
+          chefs
+            .filter((r) => r.status === "fulfilled")
+            .map((r) => (r as PromiseFulfilledResult<any>).value.data as Chef)
+        );
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
 
   return (
     <div className="space-y-6">

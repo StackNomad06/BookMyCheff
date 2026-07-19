@@ -12,13 +12,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CUISINES, EVENT_TYPES } from "@/lib/mock-data";
+import { getCuisines, getEventTypes } from "@/services/chefs.service";
 
 export function Hero() {
   const router = useRouter();
   const [location, setLocation] = React.useState("");
   const [cuisine, setCuisine] = React.useState("");
   const [event, setEvent] = React.useState("");
+  const [cuisines, setCuisines] = React.useState<{ name: string }[]>([]);
+  const [eventTypes, setEventTypes] = React.useState<{ name: string }[]>([]);
+
+  React.useEffect(() => {
+    getCuisines().then((res) => setCuisines(res.data)).catch(() => {});
+    getEventTypes().then((res) => setEventTypes(res.data)).catch(() => {});
+  }, []);
 
   const search = () => {
     const params = new URLSearchParams();
@@ -98,7 +105,7 @@ export function Hero() {
                 </div>
               </SelectTrigger>
               <SelectContent>
-                {CUISINES.map((c) => (
+                {(cuisines?.length ? cuisines : [{ name: "Italian" }, { name: "Asian" }, { name: "Mexican" }]).map((c) => (
                   <SelectItem key={c.name} value={c.name}>
                     {c.name}
                   </SelectItem>
@@ -114,7 +121,7 @@ export function Hero() {
                 </div>
               </SelectTrigger>
               <SelectContent>
-                {EVENT_TYPES.map((e) => (
+                {(eventTypes.length ? eventTypes : [{ name: "Dinner Party" }, { name: "Birthday" }, { name: "Wedding" }]).map((e) => (
                   <SelectItem key={e.name} value={e.name}>
                     {e.name}
                   </SelectItem>

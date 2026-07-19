@@ -1,10 +1,20 @@
 "use client";
 
+import * as React from "react";
 import { BookingCard } from "@/components/dashboard/booking-card";
-import { BOOKINGS } from "@/lib/mock-data";
+import { getBookings } from "@/services/bookings.service";
+import type { Booking } from "@/types";
 
 export default function HistoryPage() {
-  const history = [...BOOKINGS].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  const [bookings, setBookings] = React.useState<Booking[]>([]);
+
+  React.useEffect(() => {
+    getBookings()
+      .then((res) => setBookings(res.data))
+      .catch(() => {});
+  }, []);
+
+  const history = [...bookings].sort((a, b) => +new Date(b.date) - +new Date(a.date));
   return (
     <div className="space-y-6">
       <div>

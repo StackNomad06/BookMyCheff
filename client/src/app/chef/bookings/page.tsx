@@ -5,11 +5,15 @@ import { Check, X, CalendarClock } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookingCard } from "@/components/dashboard/booking-card";
 import { Button } from "@/components/ui/button";
-import { CHEF_BOOKINGS } from "@/lib/mock-data";
 import { Booking, BookingStatus } from "@/types";
+import { getBookings } from "@/services/bookings.service";
 
 export default function ChefBookingsPage() {
-  const [bookings, setBookings] = React.useState<Booking[]>(CHEF_BOOKINGS);
+  const [bookings, setBookings] = React.useState<Booking[]>([]);
+
+  React.useEffect(() => {
+    getBookings().then((res) => setBookings(res.data)).catch(() => {});
+  }, []);
 
   const setStatus = (id: string, status: BookingStatus) =>
     setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));

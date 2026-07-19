@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { sleep } from "@/lib/utils";
+import { contact } from "@/services/public.service";
 
 const info = [
   { icon: Mail, label: "Email", value: "hello@chefconnect.com" },
@@ -16,15 +16,27 @@ const info = [
 ];
 
 export default function ContactPage() {
+  const formRef = React.useRef<HTMLFormElement>(null);
   const [sent, setSent] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    await sleep(800);
-    setLoading(false);
-    setSent(true);
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    try {
+      await contact(
+        fd.get("name") as string,
+        fd.get("email") as string,
+        fd.get("subject") as string,
+        fd.get("message") as string,
+      );
+      setSent(true);
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -65,13 +77,13 @@ export default function ContactPage() {
                 <p className="mt-1 text-[var(--muted-foreground)]">We&apos;ll get back to you within 24 hours.</p>
               </div>
             ) : (
-              <form onSubmit={submit} className="space-y-4">
+              <form ref={formRef} onSubmit={submit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5"><Label>Name</Label><Input required placeholder="Your name" /></div>
-                  <div className="space-y-1.5"><Label>Email</Label><Input required type="email" placeholder="you@example.com" /></div>
+                  <div className="space-y-1.5"><Label>Name</Label><Input name="name" required placeholder="Your name" /></div>
+                  <div className="space-y-1.5"><Label>Email</Label><Input name="email" required type="email" placeholder="you@example.com" /></div>
                 </div>
-                <div className="space-y-1.5"><Label>Subject</Label><Input required placeholder="How can we help?" /></div>
-                <div className="space-y-1.5"><Label>Message</Label><Textarea required rows={5} placeholder="Tell us more…" /></div>
+                <div className="space-y-1.5"><Label>Subject</Label><Input name="subject" required placeholder="How can we help?" /></div>
+                <div className="space-y-1.5"><Label>Message</Label><Textarea name="message" required rows={5} placeholder="Tell us more…" /></div>
                 <Button type="submit" disabled={loading} className="w-full sm:w-auto">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send message
                 </Button>

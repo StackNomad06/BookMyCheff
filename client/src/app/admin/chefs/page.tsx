@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MoreVertical, ExternalLink } from "lucide-react";
@@ -7,10 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { CHEFS } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/utils";
+import { getChefs } from "@/services/chefs.service";
+import type { Chef } from "@/types";
 
 export default function AdminChefsPage() {
+  const [chefs, setChefs] = React.useState<Chef[]>([]);
+
+  React.useEffect(() => {
+    getChefs({ limit: 100 }).then((res) => setChefs(res.data)).catch(() => {});
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
@@ -19,7 +27,7 @@ export default function AdminChefsPage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>All chefs ({CHEFS.length})</CardTitle></CardHeader>
+        <CardHeader><CardTitle>All chefs ({chefs.length})</CardTitle></CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -34,7 +42,7 @@ export default function AdminChefsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {CHEFS.map((c) => (
+                {chefs.map((c) => (
                   <tr key={c.id} className="hover:bg-[var(--secondary)]">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">

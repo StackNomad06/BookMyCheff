@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, Search, X } from "lucide-react";
-import { CHEFS } from "@/lib/mock-data";
 import { ChefCard, ChefCardSkeleton } from "@/components/shared/chef-card";
 import { ChefFilters, defaultFilters, Filters } from "@/components/chefs/chef-filters";
 import { NoResults } from "@/components/shared/states";
@@ -22,7 +21,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { sleep } from "@/lib/utils";
+import { getChefs } from "@/services/chefs.service";
+import type { Chef } from "@/types";
 
 type SortKey = "popularity" | "rating" | "price-asc" | "price-desc";
 
@@ -37,38 +37,27 @@ function ChefsContent() {
     eventTypes: params.get("event") ? [params.get("event")!] : [],
   }));
 
+  const [chefs, setChefs] = React.useState<Chef[]>([]);
+
   React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
-    sleep(600).then(() => setLoading(false));
+    const params: Record<string, any> = {};
+    if (query) params.q = query;
+    if (filters.cuisines.length) params.cuisines = filters.cuisines.join(",");
+    if (filters.eventTypes.length) params.eventTypes = filters.eventTypes.join(",");
+    if (filters.minRating > 1) params.minRating = filters.minRating;
+    if (filters.minExperience > 0) params.minExperience = filters.minExperience;
+    if (filters.priceRange[0] > 0 || filters.priceRange[1] < 500) {
+      params.minPrice = filters.priceRange[0];
+      params.maxPrice = filters.priceRange[1];
+    }
+    if (filters.availableOnly) params.available = true;
+    params.sort = sort;
+
+    getChefs(params)
+      .then((res) => { setChefs(res.data); setLoading(false); })
+      .catch(() => setLoading(false));
   }, [filters, sort, query]);
-
-  const filtered = React.useMemo(() => {
-    let list = CHEFS.filter((c) => {
-      if (query) {
-        const q = query.toLowerCase();
-        const hay = `${c.name} ${c.specialization} ${c.location} ${c.cuisines.join(" ")} ${c.eventTypes.join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      if (filters.cuisines.length && !filters.cuisines.every((cu) => c.cuisines.includes(cu as never))) return false;
-      if (filters.eventTypes.length && !filters.eventTypes.every((e) => c.eventTypes.includes(e as never))) return false;
-      if (c.rating < filters.minRating) return false;
-      if (c.experienceYears < filters.minExperience) return false;
-      if (c.startingPrice < filters.priceRange[0] || c.startingPrice > filters.priceRange[1]) return false;
-      if (filters.availableOnly && !c.available) return false;
-      return true;
-    });
-
-    list = [...list].sort((a, b) => {
-      switch (sort) {
-        case "rating": return b.rating - a.rating;
-        case "price-asc": return a.startingPrice - b.startingPrice;
-        case "price-desc": return b.startingPrice - a.startingPrice;
-        default: return b.completedEvents - a.completedEvents;
-      }
-    });
-    return list;
-  }, [query, filters, sort]);
 
   const reset = () => { setFilters(defaultFilters); setQuery(""); };
 
@@ -77,7 +66,7 @@ function ChefsContent() {
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">Find your chef</h1>
         <p className="mt-1 text-[var(--muted-foreground)]">
-          {loading ? "Searching…" : `${filtered.length} chefs available`} for your next event
+          {loading ? "Searching…" : `${chefs.length} chefs available`} for your next event
         </p>
       </div>
 
@@ -136,11 +125,11 @@ function ChefsContent() {
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => <ChefCardSkeleton key={i} />)}
             </div>
-          ) : filtered.length === 0 ? (
+          ) : chefs.length === 0 ? (
             <NoResults onReset={reset} />
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((chef, i) => <ChefCard key={chef.id} chef={chef} index={i} />)}
+              {chefs.map((chef, i) => <ChefCard key={chef.id} chef={chef} index={i} />)}
             </div>
           )}
         </div>

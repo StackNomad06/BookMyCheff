@@ -1,24 +1,25 @@
+"use client";
+
+import * as React from "react";
 import { notFound } from "next/navigation";
-import { CHEFS, getChefById } from "@/lib/mock-data";
+import { Loader2 } from "lucide-react";
 import { ChefDetail } from "@/components/chefs/chef-detail";
+import { getChefById } from "@/services/chefs.service";
+import type { Chef } from "@/types";
 
-export function generateStaticParams() {
-  return CHEFS.map((c) => ({ id: c.id }));
-}
+export default function ChefDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const [chef, setChef] = React.useState<Chef | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(false);
+  const { id } = React.use(params);
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const chef = getChefById(id);
-  if (!chef) return { title: "Chef not found" };
-  return {
-    title: `${chef.name} — ${chef.specialization}`,
-    description: chef.bio,
-  };
-}
+  React.useEffect(() => {
+    getChefById(id)
+      .then((res) => { setChef(res.data as unknown as Chef); setLoading(false); })
+      .catch(() => { setError(true); setLoading(false); });
+  }, [id]);
 
-export default async function ChefDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const chef = getChefById(id);
-  if (!chef) notFound();
+  if (loading) return <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  if (error || !chef) notFound();
   return <ChefDetail chef={chef} />;
 }

@@ -8,8 +8,7 @@ import {
   MapPin, Briefcase, Clock, CheckCircle2, Award, MessageCircle,
   Calendar, Share2, ChefHat, Sparkles, ShieldCheck,
 } from "lucide-react";
-import { Chef } from "@/types";
-import { getReviewsByChef } from "@/lib/mock-data";
+import { Chef, Review } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,9 +16,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { FavoriteButton } from "@/components/shared/favorite-button";
 import { formatCurrency, formatDate, cn } from "@/lib/utils";
+import { getChefReviews } from "@/services/chefs.service";
 
 export function ChefDetail({ chef }: { chef: Chef }) {
-  const reviews = getReviewsByChef(chef.id);
+  const [reviews, setReviews] = React.useState<(Review & { reply?: { text: string; createdAt: string } | null })[]>([]);
+
+  React.useEffect(() => {
+    getChefReviews(chef.id)
+      .then((res) => setReviews(res.data as any))
+      .catch(() => {});
+  }, [chef.id]);
   const [selectedPkg, setSelectedPkg] = React.useState(chef.packages.find((p) => p.popular)?.id ?? chef.packages[0].id);
 
   const ratingDist = [5, 4, 3, 2, 1].map((star) => ({
@@ -31,19 +37,27 @@ export function ChefDetail({ chef }: { chef: Chef }) {
     <div>
       {/* Hero */}
       <div className="relative h-64 w-full overflow-hidden sm:h-80">
-        <Image src={chef.coverImage} alt={chef.name} fill className="object-cover" priority />
+        {chef.coverImage ? (
+          <Image src={chef.coverImage} alt={chef.name} fill className="object-cover" priority />
+        ) : (
+          <div className="h-full w-full bg-[var(--secondary)]" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative -mt-20 flex flex-col gap-4 sm:-mt-24 sm:flex-row sm:items-end">
-          <Image
-            src={chef.avatar}
-            alt={chef.name}
-            width={140}
-            height={140}
-            className="h-32 w-32 rounded-2xl border-4 border-[var(--background)] object-cover shadow-premium-lg sm:h-36 sm:w-36"
-          />
+          {chef.avatar ? (
+            <Image
+              src={chef.avatar}
+              alt={chef.name}
+              width={140}
+              height={140}
+              className="h-32 w-32 rounded-2xl border-4 border-[var(--background)] object-cover shadow-premium-lg sm:h-36 sm:w-36"
+            />
+          ) : (
+            <div className="h-32 w-32 rounded-2xl border-4 border-[var(--background)] bg-[var(--secondary)] shadow-premium-lg sm:h-36 sm:w-36" />
+          )}
           <div className="flex flex-1 flex-col gap-4 pb-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -210,7 +224,7 @@ export function ChefDetail({ chef }: { chef: Chef }) {
                             {r.reply && (
                               <div className="mt-3 rounded-xl bg-[var(--secondary)] p-3">
                                 <p className="text-xs font-semibold">{chef.name} replied</p>
-                                <p className="mt-0.5 text-sm text-[var(--muted-foreground)]">{r.reply}</p>
+                                <p className="mt-0.5 text-sm text-[var(--muted-foreground)]">{typeof r.reply === "object" ? (r.reply as any).text : r.reply}</p>
                               </div>
                             )}
                           </div>

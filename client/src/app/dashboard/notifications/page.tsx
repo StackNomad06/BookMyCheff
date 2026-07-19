@@ -5,11 +5,11 @@ import { Bell, CalendarCheck, CreditCard, MessageSquare, Info, Check } from "luc
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { NOTIFICATIONS } from "@/lib/mock-data";
 import { formatRelativeTime, cn } from "@/lib/utils";
 import { Notification } from "@/types";
+import { getNotifications, markAllNotificationsRead } from "@/services/notifications.service";
 
-const iconMap = {
+const iconMap: Record<string, React.ElementType> = {
   booking: CalendarCheck,
   payment: CreditCard,
   message: MessageSquare,
@@ -17,8 +17,21 @@ const iconMap = {
 };
 
 export default function NotificationsPage() {
-  const [items, setItems] = React.useState<Notification[]>(NOTIFICATIONS);
-  const markAll = () => setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+  const [items, setItems] = React.useState<Notification[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    getNotifications()
+      .then((res) => { setItems(res.data); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const markAll = async () => {
+    try {
+      await markAllNotificationsRead();
+      setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch { /* ignore */ }
+  };
   const unread = items.filter((n) => !n.read).length;
 
   return (

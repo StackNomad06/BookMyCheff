@@ -10,7 +10,6 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SocialLogin } from "@/components/auth/social-login";
 import { useAuthStore } from "@/store/auth-store";
 import { UserRole } from "@/types";
 
@@ -98,10 +97,6 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-
-      <div className="mt-6">
-        <SocialLogin />
-      </div>
 
       <p className="mt-6 text-center text-sm text-[var(--muted-foreground)]">
         Don&apos;t have an account?{" "}

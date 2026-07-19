@@ -1,23 +1,33 @@
 "use client";
 
+import * as React from "react";
 import { CalendarDays, DollarSign, Clock, Hourglass, TrendingUp } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { RevenueChart, BookingsBarChart } from "@/components/dashboard/charts";
 import { BookingCard } from "@/components/dashboard/booking-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CHEF_BOOKINGS } from "@/lib/mock-data";
 import { REVENUE_DATA, WEEKLY_BOOKINGS, ACTIVITY } from "@/lib/analytics-data";
 import { formatCurrency, formatRelativeTime } from "@/lib/utils";
+import { getBookings } from "@/services/bookings.service";
+import type { Booking } from "@/types";
 
 export default function ChefDashboard() {
-  const upcoming = CHEF_BOOKINGS.filter((b) => ["confirmed", "pending"].includes(b.status));
-  const pending = CHEF_BOOKINGS.filter((b) => b.status === "pending");
+  const [bookings, setBookings] = React.useState<Booking[]>([]);
+
+  React.useEffect(() => {
+    getBookings()
+      .then((res) => setBookings(res.data))
+      .catch(() => {});
+  }, []);
+
+  const upcoming = bookings.filter((b) => ["confirmed", "pending"].includes(b.status));
+  const pending = bookings.filter((b) => b.status === "pending");
   const monthly = REVENUE_DATA[REVENUE_DATA.length - 1].revenue;
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={CalendarDays} label="Total bookings" value={CHEF_BOOKINGS.length} trend={{ value: "18%", up: true }} index={0} />
+        <StatCard icon={CalendarDays} label="Total bookings" value={bookings.length} trend={{ value: "18%", up: true }} index={0} />
         <StatCard icon={Clock} label="Upcoming events" value={upcoming.length} accent="accent" index={1} />
         <StatCard icon={DollarSign} label="Monthly earnings" value={formatCurrency(monthly)} accent="success" trend={{ value: "10%", up: true }} index={2} />
         <StatCard icon={Hourglass} label="Pending requests" value={pending.length} accent="error" index={3} />

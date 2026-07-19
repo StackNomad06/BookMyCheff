@@ -6,18 +6,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { COMPLAINTS } from "@/lib/mock-data";
 import { formatDate } from "@/lib/utils";
-import { Complaint } from "@/types";
+import { api } from "@/lib/api";
 
-const statusVariant = { open: "error", "in-progress": "warning", resolved: "success" } as const;
+const statusVariant: Record<string, "error" | "warning" | "success"> = { open: "error", "in-progress": "warning", resolved: "success" } as const;
 
 export default function ComplaintsPage() {
-  const [items, setItems] = React.useState<Complaint[]>(COMPLAINTS);
+  const [items, setItems] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    api.get("/complaints").then(({ data }) => setItems(data.data ?? data)).catch(() => {});
+  }, []);
   const advance = (id: string) =>
     setItems((prev) => prev.map((c) => (c.id === id ? { ...c, status: c.status === "open" ? "in-progress" : "resolved" } : c)));
 
-  const render = (list: Complaint[]) => (
+  const render = (list: any[]) => (
     <div className="space-y-4">
       {list.map((c) => (
         <Card key={c.id}>

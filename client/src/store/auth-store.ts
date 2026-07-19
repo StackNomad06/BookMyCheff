@@ -2,10 +2,8 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { User, UserRole } from "@/types";
-import { CURRENT_USER } from "@/lib/mock-data";
-import { avatarImage } from "@/lib/images";
-import { initials } from "@/lib/utils";
+import type { User, UserRole } from "@/types";
+import { api, setToken, clearToken } from "@/lib/api";
 
 interface AuthState {
   user: User | null;
@@ -13,8 +11,10 @@ interface AuthState {
   isAuthenticated: boolean;
   login: (email: string, password: string, role?: UserRole) => Promise<void>;
   register: (name: string, email: string, password: string, role?: UserRole) => Promise<void>;
+  verifyOtp: (email: string, code: string) => Promise<void>;
   logout: () => void;
   setRole: (role: UserRole) => void;
+  refreshUser: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -23,35 +23,44 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       isAuthenticated: false,
-      login: async (email, _password, role = "customer") => {
-        await new Promise((r) => setTimeout(r, 600));
-        const name = email.split("@")[0].replace(/[._]/g, " ") || "Alex Johnson";
-        const user: User = {
-          ...CURRENT_USER,
-          email,
-          role,
-          name: role === "customer" ? CURRENT_USER.name : name.replace(/\b\w/g, (c) => c.toUpperCase()),
-          avatar: avatarImage(40, initials(name)),
-        };
-        set({ user, token: "mock.jwt.token", isAuthenticated: true });
+
+      login: async (email, password, role = "customer") => {
+        const { data } = await api.post("/auth/login", { email, password, role });
+        const user = data.user as User;
+        setToken(data.accessToken);
+        set({ user, token: data.accessToken, isAuthenticated: true });
       },
-      register: async (name, email, _password, role = "customer") => {
-        await new Promise((r) => setTimeout(r, 700));
-        const user: User = {
-          id: `user-${Date.now()}`,
-          name,
-          email,
-          role,
-          avatar: avatarImage(40, initials(name)),
-          location: "New York, NY",
-          createdAt: new Date().toISOString(),
-        };
-        set({ user, token: "mock.jwt.token", isAuthenticated: true });
+
+      register: async (name, email, password, role = "customer") => {
+        const { data } = await api.post("/auth/register", {
+          name, email, password, passwordConfirmation: password, role, acceptTerms: true,
+        });
       },
-      logout: () => set({ user: null, token: null, isAuthenticated: false }),
+
+      verifyOtp: async (email, code) => {
+        const { data } = await api.post("/auth/verify-otp", { email, code });
+        const user = data.user as User;
+        set({ user, token: data.accessToken, isAuthenticated: true });
+      },
+
+      logout: () => {
+        clearToken();
+        set({ user: null, token: null, isAuthenticated: false });
+      },
+
       setRole: (role) => {
         const u = get().user;
         if (u) set({ user: { ...u, role } });
+      },
+
+      refreshUser: async () => {
+        try {
+          const { data } = await api.get("/profile");
+          const u = get().user;
+          if (u) set({ user: { ...u, ...data.data } });
+        } catch {
+          // ignore
+        }
       },
     }),
     { name: "chefconnect-auth" }

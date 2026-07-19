@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import * as React from "react";
 import { motion } from "framer-motion";
 import { CalendarDays, Heart, CreditCard, Star, ArrowRight, Sparkles } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -8,16 +9,26 @@ import { BookingCard } from "@/components/dashboard/booking-card";
 import { CategoryPie } from "@/components/dashboard/charts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BOOKINGS, CHEFS } from "@/lib/mock-data";
 import { EVENT_BREAKDOWN } from "@/lib/analytics-data";
 import { useAuthStore } from "@/store/auth-store";
 import { formatCurrency } from "@/lib/utils";
 import { ChefCard } from "@/components/shared/chef-card";
+import { getBookings } from "@/services/bookings.service";
+import { getChefs } from "@/services/chefs.service";
+import type { Booking, Chef } from "@/types";
 
 export default function DashboardOverview() {
   const user = useAuthStore((s) => s.user);
-  const upcoming = BOOKINGS.filter((b) => ["confirmed", "pending"].includes(b.status));
-  const totalSpent = BOOKINGS.filter((b) => b.status !== "cancelled").reduce((a, b) => a + b.total, 0);
+  const [bookings, setBookings] = React.useState<Booking[]>([]);
+  const [chefs, setChefs] = React.useState<Chef[]>([]);
+
+  React.useEffect(() => {
+    getBookings().then((res) => setBookings(res.data)).catch(() => {});
+    getChefs({ limit: 3 }).then((res) => setChefs(res.data)).catch(() => {});
+  }, []);
+
+  const upcoming = bookings.filter((b) => ["confirmed", "pending"].includes(b.status));
+  const totalSpent = bookings.filter((b) => b.status !== "cancelled").reduce((a, b) => a + b.total, 0);
 
   return (
     <div className="space-y-6">
@@ -35,10 +46,10 @@ export default function DashboardOverview() {
       </motion.div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={CalendarDays} label="Total bookings" value={BOOKINGS.length} trend={{ value: "12%", up: true }} index={0} />
+        <StatCard icon={CalendarDays} label="Total bookings" value={bookings.length} trend={{ value: "12%", up: true }} index={0} />
         <StatCard icon={Sparkles} label="Upcoming events" value={upcoming.length} accent="accent" index={1} />
         <StatCard icon={CreditCard} label="Total spent" value={formatCurrency(totalSpent)} accent="success" trend={{ value: "8%", up: true }} index={2} />
-        <StatCard icon={Heart} label="Saved chefs" value={2} accent="error" index={3} />
+        <StatCard icon={Heart} label="Saved chefs" value={chefs.length} accent="error" index={3} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -64,7 +75,7 @@ export default function DashboardOverview() {
           <Button variant="ghost" size="sm" asChild><Link href="/chefs">Browse all</Link></Button>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {CHEFS.slice(0, 3).map((c, i) => <ChefCard key={c.id} chef={c} index={i} />)}
+          {chefs.slice(0, 3).map((c, i) => <ChefCard key={c.id} chef={c} index={i} />)}
         </div>
       </div>
     </div>

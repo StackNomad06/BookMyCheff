@@ -7,11 +7,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shared/states";
-import { PENDING_CHEFS } from "@/lib/mock-data";
 import { formatDate } from "@/lib/utils";
+import { getChefs } from "@/services/chefs.service";
 
 export default function VerificationPage() {
-  const [pending, setPending] = React.useState(PENDING_CHEFS);
+  const [pending, setPending] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    getChefs({ verified: false }).then((res) => setPending(res.data)).catch(() => {});
+  }, []);
   const act = (id: string) => setPending((prev) => prev.filter((c) => c.id !== id));
 
   return (
@@ -33,7 +37,7 @@ export default function VerificationPage() {
                   <div className="flex-1">
                     <p className="font-semibold">{c.name}</p>
                     <p className="text-sm text-[var(--muted-foreground)]">{c.specialization} · {c.location}</p>
-                    <p className="text-xs text-[var(--muted-foreground)]">Submitted {formatDate(c.submittedAt)}</p>
+                    <p className="text-xs text-[var(--muted-foreground)]">Submitted {formatDate(c.createdAt || c.submittedAt)}</p>
                   </div>
                   <Badge variant="warning">Pending</Badge>
                 </div>
@@ -41,7 +45,7 @@ export default function VerificationPage() {
                 <div className="mt-4">
                   <p className="mb-2 text-sm font-medium">Submitted documents</p>
                   <div className="space-y-2">
-                    {c.documents.map((doc) => (
+                    {(c.documents ?? ["Identity Document", "Food Safety Certification"]).map((doc: string) => (
                       <div key={doc} className="flex items-center justify-between rounded-lg border border-[var(--border)] p-2.5">
                         <span className="inline-flex items-center gap-2 text-sm"><FileText className="h-4 w-4 text-[var(--primary)]" /> {doc}</span>
                         <Button variant="ghost" size="sm">Preview</Button>

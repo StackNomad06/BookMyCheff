@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { sleep } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth-store";
 
 export default function VerifyOtpPage() {
   const router = useRouter();
+  const params = useSearchParams();
+  const verifyOtp = useAuthStore((s) => s.verifyOtp);
   const [otp, setOtp] = React.useState<string[]>(Array(6).fill(""));
   const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState("");
   const [seconds, setSeconds] = React.useState(45);
   const refs = React.useRef<(HTMLInputElement | null)[]>([]);
 
@@ -31,10 +34,23 @@ export default function VerifyOtpPage() {
     if (e.key === "Backspace" && !otp[i] && i > 0) refs.current[i - 1]?.focus();
   };
 
+  React.useEffect(() => {
+    const email = params.get("email");
+    if (!email) router.replace("/register");
+  }, [params, router]);
+
   const verify = async () => {
     setLoading(true);
-    await sleep(800);
-    router.push("/dashboard");
+    setError("");
+    try {
+      const email = params.get("email")!;
+      await verifyOtp(email, otp.join(""));
+      router.push("/dashboard");
+    } catch {
+      setError("Invalid verification code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const complete = otp.every((d) => d !== "");
@@ -64,7 +80,8 @@ export default function VerifyOtpPage() {
         ))}
       </div>
 
-      <Button className="mt-8 w-full" disabled={!complete || loading} onClick={verify}>
+      {error && <p className="mt-4 text-xs text-[var(--error)]">{error}</p>}
+      <Button className="mt-4 w-full" disabled={!complete || loading} onClick={verify}>
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         Verify & Continue
       </Button>

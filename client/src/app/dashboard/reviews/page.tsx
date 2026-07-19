@@ -8,24 +8,52 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { BOOKINGS, REVIEWS, CHEFS } from "@/lib/mock-data";
-import { formatDate, sleep } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { getBookings } from "@/services/bookings.service";
+import { getMyReviews, createReview } from "@/services/reviews.service";
+import { getChefById } from "@/services/chefs.service";
+import type { Booking, Review, Chef } from "@/types";
 
 export default function ReviewsPage() {
-  const completed = BOOKINGS.filter((b) => b.status === "completed");
-  const myReviews = REVIEWS.filter((r) => r.author === "Emma Thompson").slice(0, 3);
+  const [completed, setCompleted] = React.useState<Booking[]>([]);
+  const [myReviews, setMyReviews] = React.useState<(Review & { chef?: Chef })[]>([]);
+  const [chefCache, setChefCache] = React.useState<Record<string, Chef>>({});
   const [rating, setRating] = React.useState(5);
   const [text, setText] = React.useState("");
-  const [selected, setSelected] = React.useState(completed[0]?.id ?? "");
+  const [selected, setSelected] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [done, setDone] = React.useState(false);
 
+  React.useEffect(() => {
+    getBookings("completed").then((res) => {
+      setCompleted(res.data);
+      if (res.data.length) setSelected(res.data[0].id);
+    }).catch(() => {});
+    getMyReviews().then(async (res) => {
+      const enriched: (Review & { chef?: Chef })[] = [];
+      for (const r of res.data) {
+        try {
+          const { data } = await getChefById(r.chefId);
+          enriched.push({ ...r, chef: data as unknown as Chef });
+        } catch {
+          enriched.push(r);
+        }
+      }
+      setMyReviews(enriched.slice(0, 3));
+    }).catch(() => {});
+  }, []);
+
   const submit = async () => {
     setSubmitting(true);
-    await sleep(800);
-    setSubmitting(false);
-    setDone(true);
-    setText("");
+    try {
+      await createReview(selected, rating, text);
+      setDone(true);
+      setText("");
+    } catch {
+      // ignore
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -76,14 +104,14 @@ export default function ReviewsPage() {
         <Card>
           <CardHeader><CardTitle>Your review history</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            {myReviews.map((r, i) => {
-              const chef = CHEFS.find((c) => c.id === r.chefId) ?? CHEFS[i];
+            {myReviews.map((r) => {
+              const chef = r.chef;
               return (
                 <div key={r.id} className="rounded-xl border border-[var(--border)] p-4">
                   <div className="flex items-center gap-3">
-                    <Image src={chef.avatar} alt={chef.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                    {chef && <Image src={chef.avatar} alt={chef.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />}
                     <div className="flex-1">
-                      <p className="text-sm font-semibold">{chef.name}</p>
+                      <p className="text-sm font-semibold">{chef?.name ?? "Chef"}</p>
                       <RatingStars value={r.rating} size={13} />
                     </div>
                     <Badge variant="secondary" className="text-[10px]">{r.eventType}</Badge>

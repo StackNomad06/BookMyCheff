@@ -1,17 +1,28 @@
 "use client";
 
+import * as React from "react";
 import { CalendarX } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookingCard } from "@/components/dashboard/booking-card";
 import { EmptyState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
-import { BOOKINGS } from "@/lib/mock-data";
 import Link from "next/link";
+import { getBookings } from "@/services/bookings.service";
+import type { Booking } from "@/types";
 
 export default function BookingsPage() {
-  const upcoming = BOOKINGS.filter((b) => ["confirmed", "pending"].includes(b.status));
-  const past = BOOKINGS.filter((b) => b.status === "completed");
-  const cancelled = BOOKINGS.filter((b) => ["cancelled", "rejected"].includes(b.status));
+  const [bookings, setBookings] = React.useState<Booking[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    getBookings()
+      .then((res) => { setBookings(res.data); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const upcoming = bookings.filter((b) => ["confirmed", "pending"].includes(b.status));
+  const past = bookings.filter((b) => b.status === "completed");
+  const cancelled = bookings.filter((b) => ["cancelled", "rejected"].includes(b.status));
 
   return (
     <div className="space-y-6">

@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Star } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -7,8 +8,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CUISINES, EVENT_TYPES } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/utils";
+import { getCuisines, getEventTypes } from "@/services/chefs.service";
 
 export interface Filters {
   cuisines: string[];
@@ -37,6 +38,16 @@ export function ChefFilters({
   onChange: (f: Filters) => void;
   onReset: () => void;
 }) {
+  const [cuisines, setCuisines] = React.useState<{ name: string }[]>([]);
+  const [eventTypes, setEventTypes] = React.useState<{ name: string }[]>([]);
+
+  React.useEffect(() => {
+    import("@/services/chefs.service").then((mod) => {
+      mod.getCuisines().then((res) => setCuisines(res.data)).catch(() => {});
+      mod.getEventTypes().then((res) => setEventTypes(res.data)).catch(() => {});
+    });
+  }, []);
+
   const toggleCuisine = (value: string) => {
     onChange({
       ...filters,
@@ -84,7 +95,7 @@ export function ChefFilters({
       <div>
         <h4 className="mb-3 text-sm font-semibold">Cuisine</h4>
         <div className="space-y-2.5">
-          {CUISINES.slice(0, 8).map((c) => (
+          {(cuisines.length ? cuisines : []).slice(0, 8).map((c) => (
             <label key={c.name} className="flex cursor-pointer items-center gap-2.5 text-sm">
               <Checkbox checked={filters.cuisines.includes(c.name)} onCheckedChange={() => toggleCuisine(c.name)} />
               <span>{c.name}</span>
@@ -98,7 +109,7 @@ export function ChefFilters({
       <div>
         <h4 className="mb-3 text-sm font-semibold">Event type</h4>
         <div className="space-y-2.5">
-          {EVENT_TYPES.map((e) => (
+          {(eventTypes.length ? eventTypes : []).map((e) => (
             <label key={e.name} className="flex cursor-pointer items-center gap-2.5 text-sm">
               <Checkbox checked={filters.eventTypes.includes(e.name)} onCheckedChange={() => toggleEventType(e.name)} />
               <span>{e.name}</span>

@@ -3,14 +3,19 @@
 import * as React from "react";
 import Image from "next/image";
 import { Send, Paperclip, Search, Phone, Video, MoreVertical, ArrowLeft } from "lucide-react";
-import { CONVERSATIONS } from "@/lib/mock-data";
 import { Conversation, Message } from "@/types";
 import { Button } from "@/components/ui/button";
 import { formatRelativeTime, cn } from "@/lib/utils";
+import { api } from "@/lib/api";
+
+const FALLBACK_CONVOS: Conversation[] = [
+  { id: "c1", name: "Marcus Chen", avatar: "/placeholder.svg", online: true, lastMessage: "I can do a tasting menu!", lastTime: new Date().toISOString(), unread: 2, messages: [] },
+  { id: "c2", name: "Sofia Rodriguez", avatar: "/placeholder.svg", online: false, lastMessage: "Perfect, see you Saturday!", lastTime: new Date().toISOString(), unread: 0, messages: [] },
+];
 
 export function ChatInterface({ currentUserId = "user-1" }: { currentUserId?: string }) {
-  const [convos, setConvos] = React.useState<Conversation[]>(CONVERSATIONS);
-  const [activeId, setActiveId] = React.useState(CONVERSATIONS[0].id);
+  const [convos, setConvos] = React.useState<Conversation[]>(FALLBACK_CONVOS);
+  const [activeId, setActiveId] = React.useState(FALLBACK_CONVOS[0]?.id ?? "");
   const [draft, setDraft] = React.useState("");
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { SocialLogin } from "@/components/auth/social-login";
+
 import { useAuthStore } from "@/store/auth-store";
 import { UserRole } from "@/types";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ export default function RegisterPage() {
 
   const onSubmit = async (v: FormValues) => {
     await registerUser(v.name, v.email, v.password, role);
-    router.push("/verify-otp");
+    router.push("/login");
   };
 
   return (
@@ -119,8 +119,6 @@ export default function RegisterPage() {
           Create account
         </Button>
       </form>
-
-      <div className="mt-6"><SocialLogin /></div>
 
       <p className="mt-6 text-center text-sm text-[var(--muted-foreground)]">
         Already have an account?{" "}

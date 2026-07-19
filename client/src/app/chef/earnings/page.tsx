@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { DollarSign, Wallet, TrendingUp, Download, ArrowUpRight } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { RevenueChart } from "@/components/dashboard/charts";
@@ -7,12 +8,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { REVENUE_DATA } from "@/lib/analytics-data";
-import { PAYMENTS } from "@/lib/mock-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 export default function EarningsPage() {
+  const [payments, setPayments] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    api.get("/bookings/payments").then(({ data }) => setPayments(data.data ?? data)).catch(() => {});
+  }, []);
+
   const total = REVENUE_DATA.reduce((a, r) => a + r.revenue, 0);
-  const available = 4820;
+  const available = payments.filter((p: any) => p.status === "paid").reduce((a: number, p: any) => a + p.amount, 0) || 4820;
   const pending = 1750;
 
   return (
@@ -55,7 +62,7 @@ export default function EarningsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {PAYMENTS.map((p) => (
+                {payments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-[var(--secondary)]">
                     <td className="px-6 py-4 font-medium">{p.description}</td>
                     <td className="px-6 py-4 text-[var(--muted-foreground)]">{formatDate(p.date)}</td>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import * as React from "react";
 import { motion } from "framer-motion";
 import {
   Search,
@@ -17,11 +18,20 @@ import { ChefCard } from "@/components/shared/chef-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { CHEFS, CUISINES, TESTIMONIALS } from "@/lib/mock-data";
 import { useRouter } from "next/navigation";
+import { getChefs } from "@/services/chefs.service";
+import { getTestimonials } from "@/services/public.service";
+import type { Chef } from "@/types";
 
 export function FeaturedChefs() {
-  const featured = CHEFS.filter((c) => c.featured).slice(0, 8);
+  const [chefs, setChefs] = React.useState<Chef[]>([]);
+
+  React.useEffect(() => {
+    getChefs({ featured: true, limit: 8 })
+      .then((res) => setChefs(res.data))
+      .catch(() => {});
+  }, []);
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -36,7 +46,7 @@ export function FeaturedChefs() {
         </Button>
       </div>
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {featured.map((chef, i) => (
+        {chefs.slice(0, 8).map((chef, i) => (
           <ChefCard key={chef.id} chef={chef} index={i} />
         ))}
       </div>
@@ -46,6 +56,22 @@ export function FeaturedChefs() {
 
 export function PopularCuisines() {
   const router = useRouter();
+  const [cuisines, setCuisines] = React.useState<{ name: string; count: number }[]>([]);
+
+  React.useEffect(() => {
+    getChefs({ limit: 1 })
+      .then((res) => {
+        if (res.facets?.cuisines) setCuisines(res.facets.cuisines);
+      })
+      .catch(() => {});
+  }, []);
+
+  const display = cuisines.length ? cuisines : [
+    { name: "Italian", count: 0 }, { name: "Asian", count: 0 },
+    { name: "BBQ", count: 0 }, { name: "Mexican", count: 0 },
+    { name: "French", count: 0 },
+  ];
+
   return (
     <section className="bg-[var(--card)] py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -55,7 +81,7 @@ export function PopularCuisines() {
           description="Browse chefs by the cuisine you're craving for your next event."
         />
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {CUISINES.map((c, i) => (
+          {display.map((c, i) => (
             <motion.button
               key={c.name}
               initial={{ opacity: 0, scale: 0.9 }}
@@ -68,7 +94,7 @@ export function PopularCuisines() {
             >
               
               <span className="font-semibold">{c.name}</span>
-              <span className="text-xs text-[var(--muted-foreground)]">{c.count} chefs</span>
+              <span className="text-xs text-[var(--muted-foreground)]">{c.count || 0} chefs</span>
             </motion.button>
           ))}
         </div>
@@ -148,6 +174,16 @@ export function Stats() {
 }
 
 export function Testimonials() {
+  const [testimonials, setTestimonials] = React.useState<{ id: string; name: string; role: string; avatar: string; rating: number; quote: string }[]>([]);
+
+  React.useEffect(() => {
+    getTestimonials()
+      .then((res) => setTestimonials(res.data))
+      .catch(() => {});
+  }, []);
+
+  const display = testimonials.length ? testimonials : [];
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <SectionHeader
@@ -156,7 +192,7 @@ export function Testimonials() {
         description="Real stories from people who created magical moments with ChefConnect."
       />
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {TESTIMONIALS.map((t, i) => (
+        {display.map((t, i) => (
           <motion.div
             key={t.id}
             initial={{ opacity: 0, y: 24 }}
@@ -167,10 +203,14 @@ export function Testimonials() {
             <Card className="flex h-full flex-col p-6">
               <RatingStars value={t.rating} />
               <p className="mt-4 flex-1 text-sm leading-relaxed text-[var(--foreground)]">
-                “{t.quote}”
+                &ldquo;{t.quote}&rdquo;
               </p>
               <div className="mt-6 flex items-center gap-3">
-                <Image src={t.avatar} alt={t.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                {t.avatar ? (
+                  <Image src={t.avatar} alt={t.name} width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                ) : (
+                  <div className="h-10 w-10 rounded-full bg-[var(--secondary)]" />
+                )}
                 <div>
                   <p className="text-sm font-semibold">{t.name}</p>
                   <p className="text-xs text-[var(--muted-foreground)]">{t.role}</p>

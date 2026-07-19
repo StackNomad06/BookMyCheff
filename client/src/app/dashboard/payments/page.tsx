@@ -1,18 +1,25 @@
 "use client";
 
+import * as React from "react";
 import { Download, CreditCard } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { PAYMENTS } from "@/lib/mock-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { api } from "@/lib/api";
 
-const statusVariant = { paid: "success", pending: "warning", refunded: "secondary" } as const;
+const statusVariant: Record<string, "success" | "warning" | "secondary"> = { paid: "success", pending: "warning", refunded: "secondary" };
 
 export default function PaymentsPage() {
-  const totalPaid = PAYMENTS.filter((p) => p.status === "paid").reduce((a, p) => a + p.amount, 0);
-  const pending = PAYMENTS.filter((p) => p.status === "pending").reduce((a, p) => a + p.amount, 0);
+  const [payments, setPayments] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    api.get("/bookings/payments").then(({ data }) => setPayments(data.data ?? data)).catch(() => {});
+  }, []);
+
+  const totalPaid = payments.filter((p: any) => p.status === "paid").reduce((a: number, p: any) => a + p.amount, 0);
+  const pending = payments.filter((p: any) => p.status === "pending").reduce((a: number, p: any) => a + p.amount, 0);
 
   return (
     <div className="space-y-6">
@@ -24,7 +31,7 @@ export default function PaymentsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={CreditCard} label="Total paid" value={formatCurrency(totalPaid)} accent="success" index={0} />
         <StatCard icon={CreditCard} label="Pending" value={formatCurrency(pending)} accent="accent" index={1} />
-        <StatCard icon={CreditCard} label="Transactions" value={PAYMENTS.length} index={2} />
+        <StatCard icon={CreditCard} label="Transactions" value={payments.length} index={2} />
       </div>
 
       <Card>
@@ -43,7 +50,7 @@ export default function PaymentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {PAYMENTS.map((p) => (
+                {payments.map((p: any) => (
                   <tr key={p.id} className="hover:bg-[var(--secondary)]">
                     <td className="px-6 py-4 font-medium">{p.description}</td>
                     <td className="px-6 py-4 text-[var(--muted-foreground)]">{formatDate(p.date)}</td>

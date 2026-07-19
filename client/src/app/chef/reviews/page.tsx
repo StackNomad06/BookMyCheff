@@ -9,13 +9,24 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { getReviewsByChef, CHEFS } from "@/lib/mock-data";
 import { formatDate } from "@/lib/utils";
-import { Review } from "@/types";
+import { Review, Chef } from "@/types";
+import { getChefReviews, getChefById } from "@/services/chefs.service";
 
 export default function ChefReviewsPage() {
-  const chef = CHEFS[0];
-  const [reviews, setReviews] = React.useState<Review[]>(getReviewsByChef(chef.id));
+  const [chef, setChef] = React.useState<Chef | null>(null);
+  const [reviews, setReviews] = React.useState<(Review & { reply?: any })[]>([]);
+
+  React.useEffect(() => {
+    getChefById("current")
+      .then((res) => {
+        const c = res.data as unknown as Chef;
+        setChef(c);
+        return getChefReviews(c.id);
+      })
+      .then((res) => setReviews(res.data as any))
+      .catch(() => {});
+  }, []);
   const [replyingTo, setReplyingTo] = React.useState<string | null>(null);
   const [replyText, setReplyText] = React.useState("");
 

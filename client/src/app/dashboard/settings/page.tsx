@@ -1,11 +1,14 @@
 "use client";
 
+import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Loader2 } from "lucide-react";
+import { changePassword, deleteAccount } from "@/services/profile.service";
 
 const toggles = [
   { label: "Email notifications", desc: "Booking updates and receipts", on: true },
@@ -15,6 +18,31 @@ const toggles = [
 ];
 
 export default function SettingsPage() {
+  const [pwChanging, setPwChanging] = React.useState(false);
+  const [pwDone, setPwDone] = React.useState(false);
+
+  const handlePassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setPwChanging(true);
+    setPwDone(false);
+    const fd = new FormData(e.currentTarget);
+    try {
+      await changePassword(fd.get("current") as string, fd.get("new") as string);
+      setPwDone(true);
+      e.currentTarget.reset();
+    } catch { /* ignore */ } finally {
+      setPwChanging(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
+    try {
+      await deleteAccount();
+      window.location.href = "/";
+    } catch { /* ignore */ }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -42,22 +70,28 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader><CardTitle>Security</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5"><Label>Current password</Label><Input type="password" placeholder="••••••••" /></div>
-            <div />
-            <div className="space-y-1.5"><Label>New password</Label><Input type="password" placeholder="••••••••" /></div>
-            <div className="space-y-1.5"><Label>Confirm password</Label><Input type="password" placeholder="••••••••" /></div>
-          </div>
-          <Button>Update password</Button>
-        </CardContent>
+        <form onSubmit={handlePassword}>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5"><Label>Current password</Label><Input name="current" type="password" placeholder="••••••••" required /></div>
+              <div />
+              <div className="space-y-1.5"><Label>New password</Label><Input name="new" type="password" placeholder="••••••••" required /></div>
+              <div className="space-y-1.5"><Label>Confirm password</Label><Input name="confirm" type="password" placeholder="••••••••" required /></div>
+            </div>
+            {pwDone && <p className="text-sm text-[var(--success)]">Password updated successfully.</p>}
+            <Button type="submit" disabled={pwChanging}>
+              {pwChanging && <Loader2 className="h-4 w-4 animate-spin" />}
+              Update password
+            </Button>
+          </CardContent>
+        </form>
       </Card>
 
       <Card className="border-[color-mix(in_srgb,var(--error)_40%,transparent)]">
         <CardHeader><CardTitle className="text-[var(--error)]">Danger zone</CardTitle></CardHeader>
         <CardContent className="flex items-center justify-between">
           <p className="text-sm text-[var(--muted-foreground)]">Permanently delete your account and all data.</p>
-          <Button variant="destructive">Delete account</Button>
+          <Button variant="destructive" onClick={handleDelete}>Delete account</Button>
         </CardContent>
       </Card>
     </div>
